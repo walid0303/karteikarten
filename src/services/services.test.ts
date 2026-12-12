@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   createDeck,
   createNote,
+  deleteNotes,
   getCard,
+  moveNotes,
   loadCards,
   getReviewsOfDay,
   getSettings,
@@ -158,5 +160,34 @@ describe('Statistik', () => {
       card('e', 'd', 0, 4),
     ];
     expect(dueForecast(cards, now, 4, 7)).toEqual([1, 1, 0, 1, 0, 0, 0]);
+  });
+});
+
+describe('Korrekturen aus dem Code-Review', () => {
+  it('Undo nach Löschen der Notiz lässt die Karte nicht wiederauferstehen', async () => {
+    const { note, cards } = await setup();
+    const entry = await answerCard(cards[0]!, Rating.Good, await getSettings(), 1000);
+    await deleteNotes([note.id]);
+    expect(await undoAnswer(entry)).toBe(false);
+    expect(await getCard(cards[0]!.id)).toBeUndefined();
+  });
+
+  it('Verschieben in ein Deck mit beiden Richtungen ergänzt die umgekehrte Karte', async () => {
+    const forwardDeck = await createDeck('Nur vorwärts', null, 'forward');
+    const bothDeck = await createDeck('Beide', null, 'both');
+    const note = await createNote({ deckId: forwardDeck.id, front: 'Tür', back: 'بَاب', tags: [] });
+    expect(await getCardsOfNote(note.id)).toHaveLength(1);
+    await moveNotes([note.id], bothDeck.id);
+    const cards = await getCardsOfNote(note.id);
+    expect(cards.map((c) => c.direction).sort()).toEqual([0, 1]);
+    expect(cards.every((c) => c.deckId === bothDeck.id)).toBe(true);
+  });
+
+  it('Deckwechsel im Editor verhält sich wie Verschieben', async () => {
+    const forwardDeck = await createDeck('Nur vorwärts', null, 'forward');
+    const bothDeck = await createDeck('Beide', null, 'both');
+    const note = await createNote({ deckId: forwardDeck.id, front: 'Tür', back: 'بَاب', tags: [] });
+    await updateNote(note.id, { deckId: bothDeck.id, front: 'die Tür', back: 'بَاب', tags: [] });
+    expect(await getCardsOfNote(note.id)).toHaveLength(2);
   });
 });

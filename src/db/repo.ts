@@ -291,25 +291,29 @@ export async function updateNote(id: ID, input: NoteInput): Promise<void> {
   };
   const tx = db.transaction(['notes', 'cards'], 'readwrite');
   await tx.objectStore('notes').put(updated);
-  if (note.deckId !== input.deckId) {
-    const cards = await tx.objectStore('cards').index('noteId').getAll(id);
-    for (const c of cards)
-      await tx.objectStore('cards').put({ ...c, deckId: input.deckId, updatedAt: now });
-  }
   await tx.done;
-  notifyDbChanged();
+  // Deckwechsel: Karten mitnehmen und ggf. umgekehrte Karte ergänzen
+  if (note.deckId !== input.deckId) await moveNotes([id], input.deckId);
+  else notifyDbChanged();
 }
 
 export async function moveNotes(noteIds: ID[], deckId: ID): Promise<void> {
   const db = await getDb();
+  const target = await db.get('decks', deckId);
+  if (!target) throw new Error('Deck nicht gefunden.');
   const tx = db.transaction(['notes', 'cards'], 'readwrite');
   const now = Date.now();
   for (const id of noteIds) {
     const note = await tx.objectStore('notes').get(id);
     if (!note) continue;
-    await tx.objectStore('notes').put({ ...note, deckId, updatedAt: now });
+    const moved = { ...note, deckId, updatedAt: now };
+    await tx.objectStore('notes').put(moved);
     const cards = await tx.objectStore('cards').index('noteId').getAll(id);
     for (const c of cards) await tx.objectStore('cards').put({ ...c, deckId, updatedAt: now });
+    // Zieldeck lernt beide Richtungen → fehlende umgekehrte Karte anlegen
+    if (target.cardMode === 'both' && !cards.some((c) => c.direction === 1)) {
+      await tx.objectStore('cards').put(makeCard(moved, 1, cards[0]?.newPosition ?? 0, now));
+    }
   }
   await tx.done;
   notifyDbChanged();
@@ -367,13 +371,16 @@ export async function saveReview(card: Card, log: ReviewLog): Promise<void> {
 }
 
 /** Macht eine Bewertung rückgängig: vorherigen Kartenzustand exakt wiederherstellen, Log löschen. */
-export async function revertReview(previous: Card, reviewId: ID): Promise<void> {
+export async function revertReview(previous: Card, reviewId: ID): Promise<boolean> {
   const db = await getDb();
-  const tx = db.transaction(['cards', 'reviews'], 'readwrite');
-  await tx.objectStore('cards').put(previous);
+  const tx = db.transaction(['notes', 'cards', 'reviews'], 'readwrite');
   await tx.objectStore('reviews').delete(reviewId);
+  // Wurde die Notiz inzwischen gelöscht, darf die Karte nicht „wiederauferstehen“.
+  const noteExists = (await tx.objectStore('notes').get(previous.noteId)) !== undefined;
+  if (noteExists) await tx.objectStore('cards').put(previous);
   await tx.done;
   notifyDbChanged();
+  return noteExists;
 }
 
 // ---------- Sammelzugriff (Import/Backup) ----------

@@ -85,8 +85,9 @@ export async function answerCard(
   return { previous: structuredClone(card), reviewId: log.id, rating, durationMs: duration };
 }
 
-export async function undoAnswer(entry: UndoEntry): Promise<void> {
-  await revertReview(entry.previous, entry.reviewId);
+/** Macht eine Bewertung rückgängig. Liefert false, wenn die Karte inzwischen gelöscht wurde. */
+export async function undoAnswer(entry: UndoEntry): Promise<boolean> {
+  return revertReview(entry.previous, entry.reviewId);
 }
 
 // ---------- Gespeicherter Session-Status (Pause/Fortsetzen) ----------

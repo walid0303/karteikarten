@@ -185,10 +185,14 @@ export function useStudySession(scopeDeckId: ID | null) {
     if (!entry) return;
     busy.current = true;
     try {
-      await undoAnswer(entry);
+      const restored = await undoAnswer(entry);
       sessionRef.current = session;
       await storeSession(session);
       lastNoteId.current = null;
+      if (!restored) {
+        await advance();
+        return;
+      }
       const data = await loadStudyData(settingsRef.current, scopeDeckId);
       await show(entry.previous, queueCounts(data.queues), data.decks, null);
     } catch (e) {
@@ -196,7 +200,7 @@ export function useStudySession(scopeDeckId: ID | null) {
     } finally {
       busy.current = false;
     }
-  }, [scopeDeckId, show, fail]);
+  }, [scopeDeckId, show, advance, fail]);
 
   const finish = useCallback(async () => {
     await clearSession();
