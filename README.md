@@ -77,16 +77,13 @@ liegen lassen. In der App erscheint danach „Neue Version verfügbar“.
 
 Bei dieser Variante gibt es keine automatischen Tests auf GitHub; führe vorher lokal `npm test` aus.
 
-### 4. GitHub Pages aktivieren
+### 4. Veröffentlichung (läuft automatisch)
 
-1. Im Repository auf **Settings → Pages** gehen.
-2. Unter **Build and deployment → Source** die Option **GitHub Actions** wählen.
-3. Auf den Reiter **Actions** wechseln: Der Workflow „Testen und veröffentlichen“ läuft (ca. 1–2 Minuten).
-   Falls er noch nicht gestartet ist: Workflow anklicken → **Run workflow**.
-4. Sobald er grün ist, ist die App erreichbar unter:
-   **`https://DEIN-NAME.github.io/karteikarten/`**
+Die App ist online unter **<https://walid0303.github.io/karteikarten/>**.
 
-Bei jedem weiteren `git push` auf `main` wird automatisch getestet, gebaut und neu veröffentlicht.
+Bei jedem `git push` auf `main` testet und baut GitHub Actions die App und schreibt das Ergebnis in den
+Branch `gh-pages`, den GitHub Pages veröffentlicht (Settings → Pages → „Deploy from a branch“: `gh-pages`).
+Nach 1–2 Minuten ist die neue Version online.
 
 ### 5. Auf dem iPhone installieren
 
@@ -94,7 +91,7 @@ Bei jedem weiteren `git push` auf `main` wird automatisch getestet, gebaut und n
 2. Unten auf **Teilen** (Quadrat mit Pfeil) tippen → **„Zum Home-Bildschirm“** → **Hinzufügen**.
 3. Die App ab jetzt immer über das neue Symbol auf dem Home-Bildschirm starten.
    Sie läuft dann im Vollbild, funktioniert offline, und iOS behandelt die Daten als App-Daten.
-4. Beim ersten Start **„Arabisch-Vokabeln Salam! L1–6 laden“** antippen → **Importieren**.
+4. Die Vokabeldatei per AirDrop oder iCloud Drive aufs iPhone legen, dann **Datei importieren** → Datei wählen → **Importieren**.
 
 > **Wichtig:** Safari kann Daten von Websites löschen, die lange nicht genutzt wurden. Erstelle daher
 > regelmäßig unter **Einstellungen → Backup exportieren** eine Sicherung und lege sie in „Dateien“
@@ -102,19 +99,8 @@ Bei jedem weiteren `git push` auf `main` wird automatisch getestet, gebaut und n
 
 ### 6. Neue Vokabeldateien hinzufügen
 
-**Variante A – in die App einbauen (erscheint für alle Geräte automatisch):**
-
-1. Die neue Datei (gleiches Format, z. B. `Arabisch_Salam_L7-8_Anki.txt`) in den Ordner `data\` legen.
-2. Hochladen:
-   ```powershell
-   git add data
-   git commit -m "Vokabeln Lektion 7-8"
-   git push
-   ```
-3. Nach 1–2 Minuten auf dem iPhone die App öffnen → es erscheint „Neue Version verfügbar“ → **Aktualisieren**.
-4. **Decks → Vokabeln importieren → Mitgelieferte Vokabeln** → Datei wählen → **Importieren**.
-
-**Variante B – direkt auf dem iPhone:** Datei in iCloud Drive / „Dateien“ ablegen, dann
+Die Vokabeldateien sind privat (`data/*.txt` steht in `.gitignore` und wird nicht hochgeladen).
+Neue Datei per AirDrop oder iCloud Drive aufs iPhone schicken, dann in der App
 **Decks → Vokabeln importieren → Datei auswählen**.
 
 Wird eine erweiterte Datei erneut importiert (z. B. L1–8 statt L1–6), werden bereits vorhandene Vokabeln
