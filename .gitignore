@@ -1,0 +1,9 @@
+node_modules
+dist
+dev-dist
+*.log
+.DS_Store
+coverage
+
+# Vokabeldateien bleiben privat (nicht hochladen)
+data/*.txt

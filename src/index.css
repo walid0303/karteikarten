@@ -1,0 +1,192 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Design-Tokens ---------- */
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --surface-2: #efede8;
+  --fg: #1c1b19;
+  --muted: #6b6862;
+  --line: #e4e1da;
+  --accent: #0f766e;
+  --accent-soft: #d5efeb;
+  --on-accent: #ffffff;
+  --again: #dc2626;
+  --hard: #c2610c;
+  --good: #15803d;
+  --easy: #2563eb;
+  --new: #2563eb;
+  --learn: #c2610c;
+  --due: #15803d;
+  --prog-new: #d9d6cf;
+  --prog-learn: #6cbcb2;
+  --prog-done: #0f766e;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.05);
+  color-scheme: light;
+}
+.dark {
+  --bg: #0f1110;
+  --surface: #1a1c1b;
+  --surface-2: #252826;
+  --fg: #f1efe9;
+  --muted: #a19d95;
+  --line: #2f3330;
+  --accent: #2dd4bf;
+  --accent-soft: #123a35;
+  --on-accent: #052421;
+  --again: #f87171;
+  --hard: #fbbf24;
+  --good: #4ade80;
+  --easy: #60a5fa;
+  --new: #60a5fa;
+  --learn: #fbbf24;
+  --due: #4ade80;
+  --prog-new: #3a3e3b;
+  --prog-learn: #1d8478;
+  --prog-done: #2dd4bf;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-again: var(--again);
+  --color-hard: var(--hard);
+  --color-good: var(--good);
+  --color-easy: var(--easy);
+  --color-new: var(--new);
+  --color-learn: var(--learn);
+  --color-due: var(--due);
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-arabic: 'Noto Naskh Arabic', 'Geeza Pro', serif;
+  --shadow-card: var(--shadow);
+}
+
+/* ---------- Grundlayout ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--bg);
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  overscroll-behavior-y: none;
+}
+#root {
+  min-height: 100dvh;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* iOS zoomt bei Eingabefeldern < 16 px automatisch → immer mind. 16 px */
+input,
+textarea,
+select {
+  font-size: max(16px, 1rem);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+/* ---------- Arabische Schrift ---------- */
+.ar,
+:lang(ar) {
+  font-family: var(--font-arabic);
+  line-height: 1.9;
+  unicode-bidi: isolate;
+}
+/* Arabischer Feldinhalt: ca. 1,4-fach größer als lateinischer Text */
+.ar-field {
+  font-size: 1.4em;
+}
+/* Arabische Wörter innerhalb lateinischen Texts */
+bdi.ar-inline {
+  font-family: var(--font-arabic);
+  font-size: 1.3em;
+  line-height: 1.6;
+}
+.field {
+  unicode-bidi: isolate;
+  overflow-wrap: anywhere;
+}
+.field ul,
+.field ol {
+  padding-inline-start: 1.25em;
+  text-align: start;
+}
+.field ul {
+  list-style: disc;
+}
+.field ol {
+  list-style: decimal;
+}
+
+/* ---------- Animationen ---------- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.anim-fade-up {
+  animation: fade-up 0.22s ease-out both;
+}
+.anim-sheet {
+  animation: sheet-up 0.26s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.anim-fade {
+  animation: fade-in 0.2s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
